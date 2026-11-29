@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0a12">
+<title>Darkstar • Chapter Progress</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0a12;--panel:#171421;--line:#302a40;--muted:#a39bb4;--text:#f4f0ff;--accent:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#30204b 0,transparent 36%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:26px 20px 55px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid #6e54a6;border-radius:13px;display:grid;place-items:center;color:#c4b5fd;background:#211a32;font-weight:900;letter-spacing:-2px}.eyebrow{color:#b6a6db;text-transform:uppercase;letter-spacing:2px;font-size:10px;font-weight:800}.brand h1{font-size:18px;margin:0}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:12px;background:#1a1725;color:var(--text);padding:10px 15px;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer}.btn.primary{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border:0}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #c4b5fd;outline-offset:3px}
+h2{font-size:clamp(27px,4vw,37px);line-height:1.15;margin:6px 0 8px;letter-spacing:-1px}.intro{color:var(--muted);margin:0 0 22px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.stat,.subject{background:linear-gradient(145deg,#191624,#12101a);border:1px solid var(--line);border-radius:16px}.stat{padding:16px}.stat span{display:block;color:var(--muted);font-size:11px;font-weight:700}.stat strong{font-size:26px;display:block;margin-top:4px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.subject{padding:16px}.shead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.name{font-size:14px;font-weight:800}.percent{color:#c4b5fd;font-size:13px;font-weight:800}.counts{font-size:12px;color:var(--muted);margin:5px 0 11px}.bar{height:7px;border-radius:20px;background:#302b3e;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#c4b5fd);border-radius:20px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}.field label{display:block;color:var(--muted);font-size:10px;font-weight:800;margin-bottom:5px}.field input{width:100%;min-height:44px;border:1px solid var(--line);background:#0f0d16;color:var(--text);border-radius:9px;padding:9px 11px;font:inherit}.save{width:100%;margin-top:10px}.hint{color:var(--muted);font-size:11px;margin:16px 0}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:10px 15px;background:#29213a;border:1px solid #59477b;border-radius:10px;font-size:12px;display:none}.footer{text-align:center;color:#777084;font-size:10px;margin-top:22px}
+@media(max-width:650px){.wrap{padding:18px 13px 40px}.top{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="mark">DS</div><div><div class="eyebrow">Academic command centre</div><h1>DARKSTAR <span style="color:#a78bfa">/ CHAPTER PROGRESS</span></h1></div></div><a class="btn" href="index.html">← Marks tracker</a></header>
+<div class="eyebrow">Class 10 • Syllabus coverage</div><h2>Every chapter counts.</h2><p class="intro">Set the total chapters for each subject, then update how many you have completed. Your progress is saved automatically on this device.</p>
+<section class="stats"><div class="stat"><span>CHAPTERS COMPLETED</span><strong id="completed">0</strong></div><div class="stat"><span>CHAPTERS LEFT</span><strong id="remaining">0</strong></div><div class="stat"><span>OVERALL COVERAGE</span><strong id="overall">—</strong></div></section>
+<section class="grid" id="subjects"></section>
+<p class="hint">Chapter totals are editable because your school’s syllabus and chapter divisions may differ. A subject with no total entered is excluded from the overall percentage. Progress is stored separately from your marks tracker.</p>
+<div class="footer">DARKSTAR CHAPTER PROGRESS • Plan. Complete. Improve.</div>
+</main><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const subjects=["English Language","English Literature","Hindi","History & Civics","Geography","Mathematics","Physics","Chemistry","Biology","Computer Applications"];
+const KEY="darkstar-chapter-progress-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&typeof x==="object")return x}catch{}return {}}
+let data=load();
+function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",1800)}
+function render(){
+ let total=0,done=0,left=0;
+ $("subjects").innerHTML=subjects.map((name,i)=>{
+  const x=data[name]||{total:0,completed:0},t=Math.max(0,Number(x.total)||0),c=Math.min(t,Math.max(0,Number(x.completed)||0)),r=Math.max(0,t-c),p=t?c/t*100:0;
+  total+=t;done+=c;left+=r;
+  return '<article class="subject"><div class="shead"><div class="name">'+esc(name)+'</div><div class="percent">'+(t?p.toFixed(0)+'%':'Not set')+'</div></div><div class="counts">'+(t?c+' completed • '+r+' remaining • '+t+' total':'Enter the chapter total to begin')+'</div><div class="bar"><i style="width:'+p+'%"></i></div><div class="fields"><div class="field"><label for="total-'+i+'">TOTAL CHAPTERS</label><input id="total-'+i+'" type="number" min="0" max="300" step="1" value="'+(t||'')+'" placeholder="e.g. 12"></div><div class="field"><label for="done-'+i+'">COMPLETED</label><input id="done-'+i+'" type="number" min="0" max="'+t+'" step="1" value="'+(c||'')+'" placeholder="e.g. 4"></div></div><button class="btn primary save" onclick="saveSubject('+i+')">Save progress</button></article>';
+ }).join("");
+ $("completed").textContent=done;$("remaining").textContent=left;$("overall").textContent=total?Math.round(done/total*100)+"%":"—";
+}
+function saveSubject(i){
+ const name=subjects[i],t=Number($("total-"+i).value),c=Number($("done-"+i).value);
+ if(!Number.isInteger(t)||t<0||t>300||!Number.isInteger(c)||c<0||c>t){toast("Enter whole numbers; completed cannot exceed total.");return}
+ data[name]={total:t,completed:c};localStorage.setItem(KEY,JSON.stringify(data));render();toast("Progress saved.");
+}
+render();
+</script></body></html>
