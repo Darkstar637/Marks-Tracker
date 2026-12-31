@@ -1,31 +1,39 @@
 # Darkstar ICSE Board Command Center
 
-The repository now opens the Board Command Center from `index.html`.
+The main entry point is `index.html`, which opens `command-center.html`.
 
 ## Features
 - Subject-wise chapter tracker and syllabus coverage
 - Daily study-session log and cumulative study time
 - Test and specimen-paper results
-- Separate subject targets and latest marks
+- Subject marks targets and latest marks
 - Revision history
 - Weakness register with priority and resolution state
 - Daily task list
 - JSON export/import backup
-- Optional private cloud sync using Supabase Auth and Row Level Security
+- Private GitHub cloud storage through a Vercel server-side API
 
-## Cloud setup
-1. Create a Supabase project.
-2. Open the Supabase SQL Editor and run the contents of `supabase-schema.sql`.
-3. In Project Settings → API, copy the Project URL and the public anon/publishable key. Never use a service-role key in the browser.
-4. Open the website, choose **Data & sync**, enter the URL and public key, and select **Connect cloud**.
-5. Create an account or sign in. If email confirmation is enabled, confirm the email before signing in.
-6. Use **Sync now** for the first download/upload. Once signed in, new changes are automatically uploaded.
+## GitHub cloud storage setup
 
-## Data and privacy
-Local data is stored in this browser. Cloud records are scoped to the authenticated Supabase user through row-level security. Export a JSON backup periodically. If using more than one device, sync before switching devices and avoid editing on multiple devices simultaneously; this first version does not perform field-level conflict merging.
+This version stores one private JSON backup at `data/board-state.json` in this repository. The GitHub token is used only by the server-side API; it must never be placed in browser code.
 
-## Legacy data
-The original marks tracker is preserved at `marks-legacy.html`. On the same browser, its saved subject targets and latest scores are imported into the new Marks module the first time the new app is opened.
+1. Import this repository into Vercel and deploy it. GitHub Pages alone cannot run the `api/state.js` server endpoint.
+2. In GitHub, create a fine-grained personal access token restricted to this repository only. Grant **Contents: Read and write**. Do not grant unrelated permissions.
+3. In Vercel → Project → Settings → Environment Variables, add:
+   - `GITHUB_TOKEN`: the fine-grained token
+   - `GITHUB_REPO`: `Darkstar637/Marks-Tracker`
+   - `SYNC_PASSWORD`: a long, unique password used only for this app's sync endpoint
+4. Apply the variables to the Production environment (and Preview only if needed), then redeploy.
+5. Open the deployed app → Data & sync. Enter the same sync password on each of your devices and press **Connect & sync**.
+6. After the first connection, edits are automatically uploaded after a short delay. Use **Connect & sync** on another device to load or compare the cloud copy.
 
-## Hosting
-Deploy the repository as a static site on GitHub Pages or Vercel. The main entry point is `index.html`.
+Keep the sync password private. Never paste the GitHub token into the website, a chat, a public issue, or a source file. If a token is exposed, revoke it in GitHub immediately and create a new one.
+
+## Data and conflict behavior
+- Browser data is kept locally and exported backups are available.
+- The cloud endpoint stores a single JSON snapshot in the repository.
+- When a newer cloud snapshot is detected, the app asks before replacing local data.
+- This first version is designed for one person and sequential device use. Sync from one device before editing on another; simultaneous edits are not merged field by field.
+
+## Legacy
+The original marks page is preserved as `marks-legacy.html`. Existing browser-saved marks are migrated when the new app first opens in that browser.
