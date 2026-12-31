@@ -67,7 +67,5 @@ async function syncCloud(){const pass=$("syncPassword").value;if(!pass)return to
 async function uploadCloud(){if(!syncPassword)return;try{setSync("Saving…");await githubRequest("PUT",{payload:state});localStorage.setItem(KEY+"-updated",String(Date.now()));setSync("GitHub synced")}catch(e){setSync("Sync error");toast("GitHub save failed: "+e.message)}}
 function scheduleCloudSave(){clearTimeout(saveTimer);saveTimer=setTimeout(uploadCloud,900)}
 $("syncBtn").onclick=syncCloud;$("disconnectBtn").onclick=()=>{syncPassword="";$("syncPassword").value="";setSync("Disconnected");toast("Cloud sync disconnected.")};
-render();toast("Cloud data loaded.")}else toast("Kept local data.")}else{const{error:upErr}=await sb.from("study_state").upsert({user_id:user.id,payload:state,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(upErr){setSync("Sync error");return toast(upErr.message)}localStorage.setItem(KEY+"-updated",String(Date.now()));toast("Local data uploaded to cloud.")}}else{const{error:upErr}=await sb.from("study_state").upsert({user_id:user.id,payload:state,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(upErr){setSync("Sync error");return toast(upErr.message)}toast("First cloud backup created.")}setSync("Cloud synced")};
-$("syncBtn").onclick=syncCloud;$("signOutBtn").onclick=async()=>{if(sb)await sb.auth.signOut();cloudUser=null;setSync("Signed out");toast("Signed out.")};
 render();
 </script></body></html>
